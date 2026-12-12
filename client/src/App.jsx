@@ -447,8 +447,12 @@ function App() {
 
           {recommendationError && (
             <div className="error-panel">
-              {recommendationError}
-            </div>
+            <h3>AI Analysis Temporarily Unavailable</h3>
+            <p>
+              We're experiencing a temporary issue.
+              Please try again in a few moments.
+            </p>
+           </div>
           )}
 
           {recommendations && (

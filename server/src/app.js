@@ -1,24 +1,30 @@
 
 const express = require("express");
-const { getCpuInfo } = require("./hardware/cpu");
-const { getRamInfo } = require("./hardware/ram");
-const { getGpuInfo } = require("./hardware/gpu");
-const { getStorageInfo } = require("./hardware/storage");
-const { getSystemInfo } = require("./hardware/system");
+const cors = require("cors");
+
+const { getHardwareInfo } = require("./hardware");
+
 const {
   getHardwareRecommendations,
 } = require("./ai/recommendations");
+
 const {
   askHardwareQuestion,
 } = require("./ai/chat");
-const cors = require("cors");
-
 
 const app = express();
 
+// Allow local frontend and configured deployment frontend.
+const allowedOrigins = (
+  process.env.CLIENT_ORIGIN || "http://localhost:5173"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: allowedOrigins,
   })
 );
 
@@ -30,17 +36,18 @@ app.get("/api/health", (req, res) => {
     success: true,
     message: "AI Hardware Assistant API is running",
     status: "OK",
+    hardwareMode: process.env.HARDWARE_MODE || "windows",
   });
 });
 
 // CPU information API
 app.get("/api/hardware/cpu", async (req, res) => {
   try {
-    const cpu = await getCpuInfo();
+    const hardware = await getHardwareInfo();
 
     res.status(200).json({
       success: true,
-      data: cpu,
+      data: hardware.cpu,
     });
   } catch (error) {
     res.status(500).json({
@@ -53,11 +60,11 @@ app.get("/api/hardware/cpu", async (req, res) => {
 // RAM information API
 app.get("/api/hardware/ram", async (req, res) => {
   try {
-    const ram = await getRamInfo();
+    const hardware = await getHardwareInfo();
 
     res.status(200).json({
       success: true,
-      data: ram,
+      data: hardware.ram,
     });
   } catch (error) {
     res.status(500).json({
@@ -66,16 +73,15 @@ app.get("/api/hardware/ram", async (req, res) => {
     });
   }
 });
-
 
 // GPU information API
 app.get("/api/hardware/gpu", async (req, res) => {
   try {
-    const gpu = await getGpuInfo();
+    const hardware = await getHardwareInfo();
 
     res.status(200).json({
       success: true,
-      data: gpu,
+      data: hardware.gpu,
     });
   } catch (error) {
     res.status(500).json({
@@ -84,17 +90,15 @@ app.get("/api/hardware/gpu", async (req, res) => {
     });
   }
 });
-
-
 
 // Storage information API
 app.get("/api/hardware/storage", async (req, res) => {
   try {
-    const storage = await getStorageInfo();
+    const hardware = await getHardwareInfo();
 
     res.status(200).json({
       success: true,
-      data: storage,
+      data: hardware.storage,
     });
   } catch (error) {
     res.status(500).json({
@@ -103,16 +107,15 @@ app.get("/api/hardware/storage", async (req, res) => {
     });
   }
 });
-
 
 // System information API
 app.get("/api/hardware/system", async (req, res) => {
   try {
-    const system = await getSystemInfo();
+    const hardware = await getHardwareInfo();
 
     res.status(200).json({
       success: true,
-      data: system,
+      data: hardware.system,
     });
   } catch (error) {
     res.status(500).json({
@@ -122,68 +125,52 @@ app.get("/api/hardware/system", async (req, res) => {
   }
 });
 
-
-
-
-
-async function collectSafely(collector) {
-  try {
-    return {
-      status: "success",
-      data: await collector(),
-    };
-  } catch (error) {
-    return {
-      status: "error",
-      message: error.message,
-    };
-  }
-}
-
 // Combined hardware information API
 app.get("/api/hardware", async (req, res) => {
-  const cpu = await collectSafely(getCpuInfo);
-  const ram = await collectSafely(getRamInfo);
-  const gpu = await collectSafely(getGpuInfo);
-  const storage = await collectSafely(getStorageInfo);
-  const system = await collectSafely(getSystemInfo);
+  try {
+    const hardware = await getHardwareInfo();
 
-  const results = { cpu, ram, gpu, storage, system };
+    const results = {
+      cpu: {
+        status: "success",
+        data: hardware.cpu,
+      },
+      ram: {
+        status: "success",
+        data: hardware.ram,
+      },
+      gpu: {
+        status: "success",
+        data: hardware.gpu,
+      },
+      storage: {
+        status: "success",
+        data: hardware.storage,
+      },
+      system: {
+        status: "success",
+        data: hardware.system,
+      },
+    };
 
-  const success = Object.values(results).every(
-    (item) => item.status === "success"
-  );
-
-  res.status(200).json({
-    success,
-    data: results,
-  });
+    res.status(200).json({
+      success: true,
+      source: hardware.source,
+      data: results,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
 });
-
-
-
-
 
 // AI Hardware Recommendations API
 app.get("/api/ai/recommendations", async (req, res) => {
   try {
-    // Collect hardware information sequentially
-    const cpu = await getCpuInfo();
-    const ram = await getRamInfo();
-    const gpu = await getGpuInfo();
-    const storage = await getStorageInfo();
-    const system = await getSystemInfo();
+    const hardware = await getHardwareInfo();
 
-    // Combine all hardware information
-    const hardware = {
-      cpu,
-      ram,
-      gpu,
-      storage,
-      system,
-    };
-
-    // Generate AI recommendations using Gemini
     const recommendations = await getHardwareRecommendations(hardware);
 
     res.status(200).json({
@@ -203,14 +190,11 @@ app.get("/api/ai/recommendations", async (req, res) => {
   }
 });
 
-
-
 // AI Hardware Chat API
 app.post("/api/ai/chat", async (req, res) => {
   try {
     const { question } = req.body;
 
-    // Validate user question
     if (typeof question !== "string" || !question.trim()) {
       return res.status(400).json({
         success: false,
@@ -225,22 +209,8 @@ app.post("/api/ai/chat", async (req, res) => {
       });
     }
 
-    // Collect laptop hardware information sequentially
-    const cpu = await getCpuInfo();
-    const ram = await getRamInfo();
-    const gpu = await getGpuInfo();
-    const storage = await getStorageInfo();
-    const system = await getSystemInfo();
+    const hardware = await getHardwareInfo();
 
-    const hardware = {
-      cpu,
-      ram,
-      gpu,
-      storage,
-      system,
-    };
-
-    // Ask Gemini to answer using actual hardware information
     const answer = await askHardwareQuestion(
       question.trim(),
       hardware
@@ -262,9 +232,5 @@ app.post("/api/ai/chat", async (req, res) => {
     });
   }
 });
-
-
-
-
 
 module.exports = app;

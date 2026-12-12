@@ -309,3 +309,19 @@ Aspiring Software Developer | MERN Stack Developer | Data Analyst
 ---
 
 *Built as a practical project to explore system hardware detection, backend development, React applications, and AI-powered recommendations.*
+
+Updated the AI Hardware Assistant – Windows Edition with the following improvements:
+
+- Added demo hardware mode with sample CPU, RAM, GPU, storage, and system information.
+- Improved AI chat handling to identify demo hardware data and avoid presenting sample specifications as real device information.
+- Improved backend API configuration for cloud deployment.
+- Updated frontend integration with the backend API.
+- Configured the backend deployment on Render.
+- Deployed the React frontend on Vercel.
+- Updated project documentation and README with project details, features, setup instructions, and API endpoints.
+
+**Live Demo:** https://ai-hardware-assistant.vercel.app/
+
+**GitHub Repository:** https://github.com/prakash-v181/ai-hardware-assistant
+
+This project demonstrates Windows hardware detection, React frontend development, Node.js and Express backend development, and AI-powered hardware recommendations using Google Gemini API.

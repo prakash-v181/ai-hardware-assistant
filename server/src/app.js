@@ -226,10 +226,12 @@ app.post("/api/ai/chat", async (req, res) => {
   } catch (error) {
     console.error("AI Chat Error:", error);
 
-    return res.status(500).json({
-      success: false,
-      message: "Unable to process your hardware question.",
-    });
+    
+  return res.status(503).json({
+  success: false,
+  message: "AI Service Temporarily Unavailable. Our AI assistant is currently busy. Please try again shortly. Thank you for your patience.",
+  });
+
   }
 });
 

@@ -806,3 +806,25 @@ button:disabled {
   margin: 22px 0;
 }
 
+
+
+
+.error-message {
+  padding: 16px;
+  margin-top: 16px;
+  border: 1px solid #f0b4b4;
+  border-radius: 8px;
+  background-color: #fff1f1;
+  color: #a12626;
+}
+
+.error-message h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.error-message p {
+  margin: 0;
+  line-height: 1.6;
+}
+

@@ -496,9 +496,17 @@ function App() {
             </div>
           </form>
 
-          {chatError && (
-            <div className="error-panel">{chatError}</div>
-          )}
+          
+    {chatError && (
+      <div className="error-message">
+        <h3>AI Service Temporarily Unavailable</h3>
+        <p>
+          Our AI assistant is currently busy. Please try again shortly.
+            Thank you for your patience.
+         </p>
+      </div>
+    )}
+
 
           {answer && (
             <div className="answer-panel">
